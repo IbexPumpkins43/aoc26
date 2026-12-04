@@ -5,25 +5,26 @@
 typedef struct {
     int num;
     int count;
-} part_a_row_t;
+} row_t;
 
-static int part_a_qsort_comp(const void* a, const void* b)
+static int qsort_comp(const void* a, const void* b)
 {
-    int x = (*(part_a_row_t*)a).count;
-    int y = (*(part_a_row_t*)b).count;
+    int x = (*(row_t*)a).count;
+    int y = (*(row_t*)b).count;
     return (y > x) - (y < x);
 }
 
-static int part_a(void)
+int main(void)
 {
     FILE* file = fopen("day1.dat", "r");
     if (file == NULL)
     {
         perror("fopen");
-        exit(EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
-    part_a_row_t rows[1000] = {0};
+    row_t rows[1000] = {0};
+    int uniq_count = 0;
 
     while (!feof(file))
     {
@@ -36,26 +37,23 @@ static int part_a(void)
         }
 
         int n = atoi(num);
-        rows[n].num = n;
+        if (rows[n].num != n)
+        {
+            rows[n].num = n;
+            uniq_count++;
+        }
         rows[n].count++;
     }
 
     fclose(file);
 
-    qsort(rows, 1000, sizeof(rows[0]), part_a_qsort_comp);
+    qsort(rows, 1000, sizeof(rows[0]), qsort_comp);
 
-    return rows[0].num * rows[1].num * rows[2].num;
-}
+    int part_one = rows[0].num * rows[1].num * rows[2].num;
+    printf("Part 1: %d\n", part_one);
 
-int part_b(void)
-{
+    int part_two = rows[uniq_count - 3].num * rows[uniq_count - 2].num * rows[uniq_count - 1].num;
+    printf("Part 2: %d\n", part_two);
 
-}
-
-
-int main(void)
-{
-    printf("Part A: %d\n", part_a());
-    printf("Part B: %d\n", part_b());
     return 0;
 }
